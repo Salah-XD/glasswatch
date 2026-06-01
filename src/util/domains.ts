@@ -2,11 +2,7 @@ import { getDomain } from "tldts";
 import type { Party } from "../types.js";
 
 export function registrableDomain(url: string): string | null {
-  try {
-    return getDomain(url) ?? null;
-  } catch {
-    return null;
-  }
+  return getDomain(url) ?? null;
 }
 
 export function classifyParty(targetUrl: string, otherUrl: string): Party {
