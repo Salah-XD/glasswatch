@@ -26,6 +26,7 @@
   "homepage": "https://github.com/Salah-XD/glasswatch#readme",
   "bugs": { "url": "https://github.com/Salah-XD/glasswatch/issues" },
   "publishConfig": { "access": "public" },
+  "engines": { "node": ">=20" },
   "scripts": {
     "build": "tsup",
     "prepublishOnly": "tsup",
