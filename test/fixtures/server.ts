@@ -53,3 +53,44 @@ export async function startFixtureServer(): Promise<Fixture> {
     close: () => new Promise<void>((resolve) => server.close(() => resolve())),
   };
 }
+
+// A page that never reaches network-idle: a script polls an endpoint on a short
+// interval forever, so there is never a 500ms-quiet window. Reproduces the class
+// of real-world sites (analytics beacons, live dashboards) where a `networkidle`
+// wait would hang until the navigation timeout.
+const BUSY_HTML = `<!doctype html>
+<html>
+<head><script src="/static/busy.js"></script></head>
+<body><h1>Busy page</h1></body>
+</html>`;
+
+export async function startBusyFixtureServer(): Promise<Fixture> {
+  const server = createServer((req, res) => {
+    if (req.url === "/static/busy.js") {
+      res.writeHead(200, { "content-type": "application/javascript" });
+      res.end("setInterval(function(){ fetch('/ping').catch(function(){}); }, 150);");
+      return;
+    }
+    if (req.url === "/ping") {
+      res.writeHead(200, { "content-type": "text/plain" });
+      res.end("pong");
+      return;
+    }
+    res.writeHead(200, {
+      "content-type": "text/html",
+      "content-security-policy": "default-src 'self'",
+    });
+    res.end(BUSY_HTML);
+  });
+
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const address = server.address();
+  if (address === null || typeof address === "string") throw new Error("no port");
+  const url = `http://127.0.0.1:${address.port}/`;
+
+  return {
+    server,
+    url,
+    close: () => new Promise<void>((resolve) => server.close(() => resolve())),
+  };
+}

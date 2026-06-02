@@ -4,6 +4,17 @@ Outside-in client-side scan engine. Point it at a URL and get a structured repor
 
 Part of the **Glasswatch** project. Apache-2.0.
 
+## Requirements
+
+- **Node.js ≥ 20.**
+- **Chromium for Playwright.** The collector drives a headless Chromium browser, which is downloaded separately from the npm package. Run this once after installing (and on CI):
+
+  ```bash
+  npx playwright install chromium
+  ```
+
+  Without it, the first scan fails with a "browser not found" error.
+
 ## CLI
 
 ```bash
