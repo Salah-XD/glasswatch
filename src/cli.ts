@@ -4,7 +4,7 @@ import { scan } from "./scan.js";
 async function main(): Promise<void> {
   const url = process.argv[2];
   if (!url) {
-    console.error("Usage: glasswatch <url>");
+    console.error("Usage: glasswatch-scan <url>");
     process.exit(1);
   }
   try {

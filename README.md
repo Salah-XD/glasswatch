@@ -1,4 +1,4 @@
-# glasswatch
+# @glasswatch/collector
 
 Outside-in client-side scan engine. Point it at a URL and get a structured report of what runs on the page and how risky it is — scripts and their origins, third-party network destinations, security headers, cookies and trackers, known-vulnerable libraries, tech stack, and an A–F risk grade.
 
@@ -7,7 +7,7 @@ Part of the **Glasswatch** project. Apache-2.0.
 ## CLI
 
 ```bash
-npx glasswatch https://example.com
+npx @glasswatch/collector https://example.com
 ```
 
 Prints a JSON `ScanResult`.
@@ -15,7 +15,7 @@ Prints a JSON `ScanResult`.
 ## Library
 
 ```ts
-import { scan } from "glasswatch";
+import { scan } from "@glasswatch/collector";
 
 const result = await scan("https://example.com", { enforceSsrfGuard: true });
 console.log(result.grade.letter, result.trackers);
