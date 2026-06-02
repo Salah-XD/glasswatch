@@ -88,7 +88,10 @@ async function capture(url: string, opts: ScanOptions): Promise<RawCapture> {
           };
         })
       )
-      .catch(() => [] as RawScript[]);
+      .catch((e) => {
+        errors.push(`scripts eval: ${(e as Error).message}`);
+        return [] as RawScript[];
+      });
 
     // page.evaluate passes a compiled function + a static argument array into the isolated
     // browser context via Playwright's serialization. CANDIDATE_GLOBALS is a hardcoded
@@ -118,7 +121,10 @@ async function capture(url: string, opts: ScanOptions): Promise<RawCapture> {
         const gen = metaEl ? metaEl.getAttribute("content") : null;
         return { present, versions, gen };
       }, CANDIDATE_GLOBALS)
-      .catch(() => ({ present: [] as string[], versions: {} as Record<string, string>, gen: null }));
+      .catch((e) => {
+        errors.push(`probe eval: ${(e as Error).message}`);
+        return { present: [] as string[], versions: {} as Record<string, string>, gen: null };
+      });
 
     const cookies: RawCookie[] = (await context.cookies().catch(() => [])).map((c) => ({
       name: c.name,
