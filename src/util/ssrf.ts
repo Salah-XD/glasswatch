@@ -8,7 +8,7 @@ export class SsrfError extends Error {
   }
 }
 
-const BLOCKED_HOSTNAMES = new Set(["localhost", "localhost.localdomain", ""]);
+const BLOCKED_HOSTNAMES = new Set(["localhost", "localhost.", "localhost.localdomain", ""]);
 
 /** True if the IP is anything other than a public unicast address (or is unparseable). */
 export function isPrivateIp(ip: string): boolean {
@@ -41,8 +41,9 @@ export async function assertUrlIsPublic(rawUrl: string): Promise<void> {
   if (BLOCKED_HOSTNAMES.has(host)) {
     throw new SsrfError("Host is not allowed");
   }
-  if (ipaddr.isValid(host)) {
-    if (isPrivateIp(host)) throw new SsrfError("Target resolves to a non-public address");
+  const ipLiteral = host.startsWith("[") && host.endsWith("]") ? host.slice(1, -1) : host;
+  if (ipaddr.isValid(ipLiteral)) {
+    if (isPrivateIp(ipLiteral)) throw new SsrfError("Target resolves to a non-public address");
     return;
   }
   let results: Array<{ address: string }>;

@@ -35,4 +35,15 @@ describe("assertUrlIsPublic", () => {
   it("allows a public IP literal", async () => {
     await expect(assertUrlIsPublic("http://8.8.8.8/")).resolves.toBeUndefined();
   });
+  it("rejects IPv6-literal and trailing-dot and credentialed private targets", async () => {
+    await expect(assertUrlIsPublic("http://localhost./")).rejects.toBeInstanceOf(SsrfError);
+    await expect(assertUrlIsPublic("http://[::1]/")).rejects.toBeInstanceOf(SsrfError);
+    await expect(assertUrlIsPublic("http://[fe80::1]/")).rejects.toBeInstanceOf(SsrfError);
+    await expect(assertUrlIsPublic("http://[::ffff:127.0.0.1]/")).rejects.toBeInstanceOf(SsrfError);
+    await expect(assertUrlIsPublic("http://example.com@192.168.1.1/")).rejects.toBeInstanceOf(SsrfError);
+  });
+
+  it("allows a public IPv6 literal", async () => {
+    await expect(assertUrlIsPublic("http://[2600::1]/")).resolves.toBeUndefined();
+  });
 });
