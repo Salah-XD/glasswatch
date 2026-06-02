@@ -13,7 +13,16 @@ import { assertUrlIsPublic } from "./util/ssrf.js";
 import type { RawCookie, RawRequest, RawResponse, RawScript } from "./types.js";
 
 export interface ScanOptions {
+  /** Hard cap for the initial navigation (page load). Default 45s. */
   timeoutMs?: number;
+  /**
+   * After the document loads, how long to keep capturing while waiting for the
+   * network to go quiet. Best-effort: many real sites (analytics beacons, live
+   * dashboards) never reach network-idle, so this is a bounded window, not a
+   * requirement — when it elapses the scan proceeds with what it captured.
+   * Default 8s.
+   */
+  settleMs?: number;
   /** When true, refuse to scan private/loopback/metadata targets. Hosted deployments MUST pass true. */
   enforceSsrfGuard?: boolean;
 }
@@ -43,6 +52,7 @@ export async function scan(url: string, opts: ScanOptions = {}): Promise<ScanRes
 
 async function capture(url: string, opts: ScanOptions): Promise<RawCapture> {
   const timeoutMs = opts.timeoutMs ?? 45_000;
+  const settleMs = opts.settleMs ?? 8_000;
   const scannedAt = new Date().toISOString();
   const errors: string[] = [];
   const requests: RawRequest[] = [];
@@ -65,7 +75,10 @@ async function capture(url: string, opts: ScanOptions): Promise<RawCapture> {
       responses.push({ url: res.url(), status: res.status(), headers: res.headers() });
     });
 
-    const mainResponse = await page.goto(url, { waitUntil: "networkidle", timeout: timeoutMs }).catch((e) => {
+    // Wait only for the document to load (reliable), not for network-idle (which
+    // many real sites never reach because of long-polling/beacons — that would
+    // hang until timeoutMs and report a spurious navigation error).
+    const mainResponse = await page.goto(url, { waitUntil: "domcontentloaded", timeout: timeoutMs }).catch((e) => {
       errors.push(`navigation: ${(e as Error).message}`);
       return null;
     });
@@ -74,6 +87,11 @@ async function capture(url: string, opts: ScanOptions): Promise<RawCapture> {
       finalUrl = page.url();
       mainStatus = mainResponse.status();
       mainResponseHeaders = mainResponse.headers();
+
+      // Then give third-party scripts/requests a bounded window to fire so the
+      // inventory is complete. Best-effort: if the page never idles we just stop
+      // after settleMs — not an error.
+      await page.waitForLoadState("networkidle", { timeout: settleMs }).catch(() => {});
     }
 
     const scripts: RawScript[] = await page

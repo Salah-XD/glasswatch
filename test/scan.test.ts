@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { assemble } from "../src/scan.js";
 import { makeRaw } from "./fixtures/raw.js";
 import { SCHEMA_VERSION } from "../src/types.js";
-import { startFixtureServer } from "./fixtures/server.js";
+import { startFixtureServer, startBusyFixtureServer } from "./fixtures/server.js";
 import { scan } from "../src/scan.js";
 
 describe("assemble", () => {
@@ -45,5 +45,23 @@ describe("scan (integration, real browser)", () => {
 
   it("rejects private targets when the SSRF guard is enforced", async () => {
     await expect(scan("http://127.0.0.1/", { enforceSsrfGuard: true })).rejects.toThrow();
+  });
+
+  it("does not report a timeout when the page never reaches network-idle", async () => {
+    const fixture = await startBusyFixtureServer();
+    try {
+      const result = await scan(fixture.url, {
+        enforceSsrfGuard: false,
+        timeoutMs: 5_000,
+        settleMs: 1_500,
+      });
+      // The page never idles; the scan must still complete cleanly with the main
+      // document captured, not fail with a navigation timeout.
+      expect(result.errors.some((e) => /timeout/i.test(e))).toBe(false);
+      expect(result.finalUrl).toContain("127.0.0.1");
+      expect(result.headers.find((h) => h.name === "content-security-policy")?.status).toBe("present");
+    } finally {
+      await fixture.close();
+    }
   });
 });
