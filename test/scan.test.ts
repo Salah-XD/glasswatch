@@ -2,6 +2,8 @@ import { describe, it, expect } from "vitest";
 import { assemble } from "../src/scan.js";
 import { makeRaw } from "./fixtures/raw.js";
 import { SCHEMA_VERSION } from "../src/types.js";
+import { startFixtureServer } from "./fixtures/server.js";
+import { scan } from "../src/scan.js";
 
 describe("assemble", () => {
   it("builds a complete ScanResult from a RawCapture", () => {
@@ -21,5 +23,27 @@ describe("assemble", () => {
     expect(result.grade.letter).toMatch(/[A-F]/);
     // a 3rd-party script without SRI should be reflected in grade factors
     expect(result.grade.factors.some((f) => f.id === "sri")).toBe(true);
+  });
+});
+
+describe("scan (integration, real browser)", () => {
+  it("scans a local fixture page and returns a populated ScanResult", async () => {
+    const fixture = await startFixtureServer();
+    try {
+      const result = await scan(fixture.url, { enforceSsrfGuard: false });
+      expect(result.finalUrl).toContain("127.0.0.1");
+      expect(result.headers.find((h) => h.name === "content-security-policy")?.status).toBe("present");
+      expect(result.scripts.length).toBeGreaterThanOrEqual(2);
+      expect(result.libraries.some((l) => l.name === "jquery" && l.version === "1.11.0")).toBe(true);
+      expect(result.vulnerabilities.some((v) => v.library === "jquery")).toBe(true);
+      expect(["A", "B", "C", "D", "F"]).toContain(result.grade.letter);
+      expect(result.errors).toEqual([]);
+    } finally {
+      await fixture.close();
+    }
+  });
+
+  it("rejects private targets when the SSRF guard is enforced", async () => {
+    await expect(scan("http://127.0.0.1/", { enforceSsrfGuard: true })).rejects.toThrow();
   });
 });
