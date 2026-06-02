@@ -1,5 +1,5 @@
 {
-  "name": "@glasswatch/collector",
+  "name": "glasswatch",
   "version": "0.1.0",
   "description": "Outside-in client-side scan engine: scripts, third parties, headers, trackers, vulnerable libraries, tech stack, and a risk grade.",
   "license": "Apache-2.0",
@@ -7,10 +7,27 @@
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
-  "bin": { "glasswatch-scan": "./dist/cli.js" },
+  "bin": { "glasswatch": "./dist/cli.js" },
   "files": ["dist", "data", "README.md", "LICENSE"],
+  "keywords": [
+    "security",
+    "client-side-security",
+    "web-security",
+    "scanner",
+    "trackers",
+    "third-party-scripts",
+    "csp",
+    "playwright"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Salah-XD/glasswatch.git"
+  },
+  "homepage": "https://github.com/Salah-XD/glasswatch#readme",
+  "bugs": { "url": "https://github.com/Salah-XD/glasswatch/issues" },
   "scripts": {
     "build": "tsup",
+    "prepublishOnly": "tsup",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit"
