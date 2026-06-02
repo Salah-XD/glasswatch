@@ -1,0 +1,6 @@
+[
+  { "name": "jquery", "range": "<3.5.0", "severity": "medium", "advisoryId": "CVE-2020-11022" },
+  { "name": "jquery", "range": "<1.9.0", "severity": "medium", "advisoryId": "CVE-2012-6708" },
+  { "name": "lodash", "range": "<4.17.21", "severity": "high", "advisoryId": "CVE-2021-23337" },
+  { "name": "angular", "range": "<1.8.0", "severity": "medium", "advisoryId": "CVE-2020-7676" }
+]
