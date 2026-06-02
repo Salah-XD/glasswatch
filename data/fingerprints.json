@@ -1,0 +1,10 @@
+[
+  { "name": "React", "category": "JavaScript framework", "globals": ["React", "__REACT_DEVTOOLS_GLOBAL_HOOK__"] },
+  { "name": "Vue.js", "category": "JavaScript framework", "globals": ["Vue", "__VUE__"] },
+  { "name": "Next.js", "category": "Web framework", "globals": ["__NEXT_DATA__"], "scriptUrl": "/_next/" },
+  { "name": "jQuery", "category": "JavaScript library", "globals": ["jQuery"] },
+  { "name": "WordPress", "category": "CMS", "scriptUrl": "/wp-content/", "meta": "WordPress" },
+  { "name": "Shopify", "category": "Ecommerce", "globals": ["Shopify"], "scriptUrl": "cdn.shopify.com" },
+  { "name": "Google Analytics", "category": "Analytics", "scriptUrl": "google-analytics.com" },
+  { "name": "Google Tag Manager", "category": "Tag manager", "scriptUrl": "googletagmanager.com" }
+]
